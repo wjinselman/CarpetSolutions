@@ -8,34 +8,42 @@
   if (params.get('cfs_internal') === '1') write('cfs_internal', '1');
   if (params.get('cfs_internal') === '0') write('cfs_internal', '0');
   const internal = params.get('cfs_internal') === '1' || (params.get('cfs_internal') !== '0' && read('cfs_internal') === '1');
-  // Honor prior opt-outs and browser privacy signals; never infer consent.
-  const optedOut = read('cfs_analytics_consent') === 'denied' || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1';
-  const excluded = !production || internal || navigator.webdriver === true || optedOut;
+  // Legacy grants covered Google Analytics only. Require a fresh choice before enabling Clarity cookies.
+  const choiceKey = 'cfs_analytics_consent_v2';
+  const legacy = read('cfs_analytics_consent');
+  let choice = read(choiceKey);
+  if (choice !== 'granted' && choice !== 'denied') choice = legacy === 'denied' ? 'denied' : null;
+  const privacySignal = navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+  const blocked = !production || internal || navigator.webdriver === true || privacySignal;
+  const excluded = () => blocked || choice === 'denied';
+  const gaConsent = () => choice === 'granted' || (choice === null && legacy === 'granted') ? 'granted' : 'denied';
+  const clarityConsent = () => choice === 'granted' ? 'granted' : 'denied';
+  const consent = status => ({analytics_storage:status,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
   let started = false;
   const allowedEvents = new Set(['click_call','click_text','open_estimate_wizard','open_online_estimate_form','generate_lead','quote_submit_error','copy_phone_number','click_reviews','click_service_page','click_location_page','click_order_cleaner','click_checkout','click_facebook']);
   const safeKeys = new Set(['contact_method','placement','service_count','photo_count','page_type','failure_type']);
   function start() {
-    if (started || excluded) return;
+    if (started || excluded()) return;
     started = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('consent', 'default', {analytics_storage:read('cfs_analytics_consent') === 'granted' ? 'granted' : 'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    window.gtag('consent', 'default', consent(gaConsent()));
     window.gtag('js', new Date());
     const cleanUrl = new URL(location.origin + location.pathname);
     ['utm_source','utm_medium','utm_campaign'].forEach(key => { const value=params.get(key); if(value && /^[a-z0-9_. -]{1,100}$/i.test(value)) cleanUrl.searchParams.set(key,value); });
     window.gtag('config', measurementId, {page_location:cleanUrl.href, page_referrer:document.referrer.split('?')[0].split('#')[0], allow_google_signals:false, allow_ad_personalization_signals:false});
     const ga = document.createElement('script'); ga.async=true; ga.src='https://www.googletagmanager.com/gtag/js?id='+measurementId; document.head.appendChild(ga);
     window.clarity = window.clarity || function () { (window.clarity.q=window.clarity.q||[]).push(arguments); };
-    window.clarity('consentv2', {analytics_Storage:'denied',ad_Storage:'denied'});
+    window.clarity('consentv2', {analytics_Storage:clarityConsent(),ad_Storage:'denied'});
     const clarity = document.createElement('script'); clarity.async=true; clarity.src='https://www.clarity.ms/tag/x1evotdyk2'; document.head.appendChild(clarity);
   }
   function track(name, details) {
-    if (!started || excluded || !allowedEvents.has(name)) return;
+    if (!started || excluded() || !allowedEvents.has(name)) return;
     const safe = {page_type:document.body.dataset.pageType || 'home'};
     Object.entries(details || {}).forEach(([key,value]) => { if(safeKeys.has(key) && (typeof value==='number' || /^[a-z0-9_-]{1,40}$/i.test(String(value)))) safe[key]=value; });
     try { window.gtag('event',name,safe); window.clarity('event',name); } catch (_) { /* Analytics must never interrupt contact. */ }
   }
-  window.CFSAnalytics = Object.freeze({track, excluded, internal});
+  window.CFSAnalytics = Object.freeze({track, get excluded() { return excluded(); }, internal});
   function ready() {
     const area = document.createElement('aside');
     area.className = 'cfs-privacy';
@@ -44,23 +52,85 @@
     privacy.href = '/privacy.html';
     privacy.textContent = 'Privacy policy';
     area.appendChild(privacy);
-    if (production && !internal && navigator.webdriver !== true && navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1') {
-      const preference = read('cfs_analytics_consent');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.style.cssText = 'margin-left:12px;font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer';
-      button.textContent = preference === 'granted' ? 'Disable analytics' : 'Enable analytics cookies';
-      button.addEventListener('click', () => {
-        const choice = preference === 'granted' ? 'denied' : 'granted';
-        write('cfs_analytics_consent', choice);
-        if (read('cfs_analytics_consent') !== choice) return;
-        if (choice === 'denied' && typeof window.gtag === 'function') {
-          window.gtag('consent', 'update', {analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-          window['ga-disable-' + measurementId] = true;
+    if (!blocked) {
+      const panel = document.createElement('section');
+      panel.className = 'cfs-analytics-preferences';
+      panel.setAttribute('aria-label','Optional website analytics');
+      panel.style.cssText = 'box-sizing:border-box;margin:12px auto;padding:14px 16px;width:min(94%,880px);background:#f4faf6;color:#10352d;border:1px solid #b5c9bd;border-radius:12px;font:14px/1.5 system-ui,sans-serif;position:relative;z-index:1';
+      const heading = document.createElement('strong');
+      heading.textContent = 'Help us improve our website';
+      const message = document.createElement('p');
+      message.style.cssText = 'margin:5px 0 10px';
+      message.textContent = 'Optional Google Analytics and Microsoft Clarity cookies help us understand visits and website use. Without your permission, we use limited cookieless measurement unless you decline. Advertising cookies stay off.';
+      const options = document.createElement('div');
+      options.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center';
+      const buttonStyle = 'box-sizing:border-box;padding:9px 14px;border:1px solid #326b4a;border-radius:7px;background:#fff;color:#10352d;cursor:pointer;font:600 14px/1.4 system-ui,sans-serif;min-height:44px';
+      const accept = document.createElement('button');
+      accept.type = 'button'; accept.style.cssText = buttonStyle; accept.textContent = 'Allow analytics';
+      const decline = document.createElement('button');
+      decline.type = 'button'; decline.style.cssText = buttonStyle; decline.textContent = 'Decline analytics';
+      const learn = document.createElement('a');
+      learn.href = '/privacy.html'; learn.textContent = 'Privacy policy'; learn.style.color = '#10352d';
+      const status = document.createElement('p');
+      status.setAttribute('role','status'); status.style.cssText = 'margin:6px 0 0';
+      options.append(accept, decline, learn);
+      panel.append(heading, message, options, status);
+      const settings = document.createElement('button');
+      settings.type = 'button';
+      settings.style.cssText = 'margin-left:12px;font:inherit;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer';
+      settings.textContent = 'Analytics preferences';
+      settings.setAttribute('aria-expanded', String(choice === null));
+      function showPanel(show) {
+        panel.hidden = !show;
+        panel.style.display = show ? 'block' : 'none';
+        settings.setAttribute('aria-expanded', String(show));
+      }
+      function clearAnalyticsCookies() {
+        const names = document.cookie.split(';').map(part => part.split('=')[0].trim()).filter(name => name === '_ga' || name.startsWith('_ga_') || name === '_clck' || name === '_clsk');
+        for (const name of names) {
+          const expiry = name + '=; Max-Age=0; Path=/; SameSite=Lax';
+          document.cookie = expiry;
+          document.cookie = expiry + '; Domain=carpetfriendlysolutions.com';
+          document.cookie = expiry + '; Domain=' + location.hostname;
         }
-        location.reload();
+      }
+      function setChoice(next) {
+        choice = next;
+        write(choiceKey,next);
+        write('cfs_analytics_consent',next);
+        const persisted = read(choiceKey) === next;
+        if (next === 'granted') {
+          if (started) {
+            window['ga-disable-' + measurementId] = false;
+            window.gtag('consent','update',consent('granted'));
+            window.clarity('consentv2',{analytics_Storage:'granted',ad_Storage:'denied'});
+          } else {
+            start();
+          }
+        } else {
+          if (started) {
+            window.gtag('consent','update',consent('denied'));
+            window.clarity('consentv2',{analytics_Storage:'denied',ad_Storage:'denied'});
+            window['ga-disable-' + measurementId] = true;
+          }
+          try { clearAnalyticsCookies(); } catch (_) {}
+          // Reload only after opting out, to unload both third-party scripts.
+          if (started && persisted) { location.reload(); return; }
+        }
+        if (persisted) showPanel(false);
+        else status.textContent = 'Your preference applies to this page. Your browser prevented saving it.';
+      }
+      accept.addEventListener('click',()=>setChoice('granted'));
+      decline.addEventListener('click',()=>setChoice('denied'));
+      settings.addEventListener('click',()=>{
+        showPanel(panel.hidden);
+        if (!panel.hidden) { panel.scrollIntoView({block:'nearest'}); accept.focus({preventScroll:true}); }
       });
-      area.appendChild(button);
+      area.appendChild(settings);
+      const main = document.querySelector('main');
+      if (main && main.parentElement === document.body) document.body.insertBefore(panel,main);
+      else document.body.prepend(panel);
+      showPanel(choice === null);
     }
     if (internal) area.appendChild(document.createTextNode(' — Owner/testing mode: your visits are excluded.'));
     document.body.appendChild(area);
