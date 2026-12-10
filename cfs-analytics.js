@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const measurementId = 'G-7HY8069S02';
+  const version = '20261209';
   const production = ['carpetfriendlysolutions.com', 'www.carpetfriendlysolutions.com'].includes(location.hostname);
   const params = new URLSearchParams(location.search);
   const read = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
@@ -43,7 +44,9 @@
     Object.entries(details || {}).forEach(([key,value]) => { if(safeKeys.has(key) && (typeof value==='number' || /^[a-z0-9_-]{1,40}$/i.test(String(value)))) safe[key]=value; });
     try { window.gtag('event',name,safe); window.clarity('event',name); } catch (_) { /* Analytics must never interrupt contact. */ }
   }
-  window.CFSAnalytics = Object.freeze({track, get excluded() { return excluded(); }, internal});
+  window.CFSAnalytics = Object.freeze({track, version, measurementId, get excluded() { return excluded(); }, internal,
+    status() { return {version, measurementId, production, internal, privacySignal, excluded:excluded(), consent:gaConsent(), clarityConsent:clarityConsent(), started}; }
+  });
   function ready() {
     const area = document.createElement('aside');
     area.className = 'cfs-privacy';
@@ -100,6 +103,8 @@
         write('cfs_analytics_consent',next);
         const persisted = read(choiceKey) === next;
         if (next === 'granted') {
+          // A saved opt-in should begin a fresh page with granted consent before GA config/page_view.
+          if (persisted) { location.reload(); return; }
           if (started) {
             window['ga-disable-' + measurementId] = false;
             window.gtag('consent','update',consent('granted'));
@@ -133,6 +138,7 @@
       showPanel(choice === null);
     }
     if (internal) area.appendChild(document.createTextNode(' — Owner/testing mode: your visits are excluded.'));
+    else if (privacySignal) area.appendChild(document.createTextNode(' — Browser privacy preference: analytics disabled.'));
     document.body.appendChild(area);
     document.querySelectorAll('a[href^="sms:"]').forEach(link=>{
       if (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)) link.href=link.getAttribute('href').replace('?body=','&body=');
