@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const measurementId = 'G-7HY8069S02';
-  const version = '20261209';
+  const version = '20261216';
   const production = ['carpetfriendlysolutions.com', 'www.carpetfriendlysolutions.com'].includes(location.hostname);
   const params = new URLSearchParams(location.search);
   const read = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
@@ -22,7 +22,7 @@
   const consent = status => ({analytics_storage:status,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
   let started = false;
   const allowedEvents = new Set(['click_call','click_text','open_estimate_wizard','open_online_estimate_form','generate_lead','quote_submit_error','copy_phone_number','click_reviews','click_service_page','click_location_page','click_order_cleaner','click_checkout','click_facebook']);
-  const safeKeys = new Set(['contact_method','placement','service_count','photo_count','page_type','failure_type']);
+  const safeKeys = new Set(['contact_method','placement','service_count','photo_count','page_type','failure_type','service_type']);
   function start() {
     if (started || excluded()) return;
     started = true;
