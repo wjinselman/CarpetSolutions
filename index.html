@@ -1984,22 +1984,6 @@ section[id]{scroll-margin-top:80px}
  .film-header .film-phone{justify-content:center;min-width:40px}
 }
 @media(max-width:395px){.film-header .film-phone .film-mobile{display:none}}
-
-.film .film-link{display:none}
-.film button{background:#07191299}
-@media(min-width:741px) and (min-aspect-ratio: 5/4){
- .film{align-items:center;padding-block:0;background:var(--film-pine);border-top:1px solid #fff2}
- .film video{inset:0 0 0 auto;width:62%;object-position:center}
- .film:before{display:none}
- .film h1{font-size:min(5.55vw,12svh);line-height:1.04}
- .film h1 i{display:block}
- .film p{font-size:clamp(10px,.88vw,15px);letter-spacing:.14em;margin-bottom:clamp(16px,2vw,34px)}
- .film p:before{width:2vw}
- .film .film-link{display:inline-flex;gap:14px;align-items:center;margin-top:clamp(18px,2.8vw,42px);color:var(--film-cream);font-size:clamp(14px,1.1vw,18px);font-weight:700;min-height:44px;text-decoration:none}
- .film .film-link svg{width:36px;height:36px;padding:8px;border-radius:50%;border:1px solid #fff8}
- .film .film-link:hover svg,.film .film-link:focus-visible svg{color:var(--film-pine);background:var(--film-mint)}
- .film button{position:absolute;right:3vw;bottom:4svh}
-}
 </style>
 </head>
 <body>
@@ -2026,7 +2010,6 @@ section[id]{scroll-margin-top:80px}
 <div>
 <p><span class="film-desktop">Ardmore &amp; Lone Grove, OK</span><span class="film-mobile">CarPET Friendly Solutions</span></p>
 <h1>Clean carpets. <i>Dry in hours.</i></h1>
-<a class="film-link" href="#results">See our work<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 2v15m-6-6 6 6 6-6"/></svg></a>
 </div>
 <button type="button" aria-label="Play video" data-state="paused"><svg viewBox="0 0 52 52" fill="none" aria-hidden="true"><circle cx="26" cy="26" r="24.6" stroke="white" opacity=".4"/><circle id="ring" cx="26" cy="26" r="24.6" stroke="white" stroke-width="2" pathLength="100"/><path class="pause" d="M22 19v14m8-14v14" stroke="white" stroke-width="3.5"/><path class="play" d="M21 18L34 26L21 34Z" fill="white"/></svg></button>
 </div>
@@ -2051,7 +2034,7 @@ function syncPlayback(){
 }
 function loadMovie(){
  const file='media/cfs-'+(wide.matches?'desktop':'mobile');
- const revision=wide.matches?'?v=3':'';
+ const revision=wide.matches?'?v=4':'';
  movie.autoplay=false;
  movie.poster=file+'.jpg'+revision;
  movie.src=file+'.mp4'+revision;
