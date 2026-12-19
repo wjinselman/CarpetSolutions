@@ -1984,6 +1984,16 @@ section[id]{scroll-margin-top:80px}
  .film-header .film-phone{justify-content:center;min-width:40px}
 }
 @media(max-width:395px){.film-header .film-phone .film-mobile{display:none}}
+
+@media (min-width:741px) and (min-aspect-ratio:10/11){
+ .film{
+   height:auto;aspect-ratio:16/9;min-height:0;
+   --extra:max(0px,calc(56.25vw + var(--bar) - 100svh));
+   padding-bottom:calc(var(--extra) + min(4vw,5svh));
+ }
+ .film video{object-fit:contain}
+ .film:before{background:linear-gradient(to top,rgba(3,24,19,.91) 0,rgba(3,24,19,.73) var(--extra),rgba(3,24,19,.42) calc(var(--extra) + 10vw),transparent calc(var(--extra) + 21vw))}
+}
 </style>
 </head>
 <body>
@@ -2034,7 +2044,7 @@ function syncPlayback(){
 }
 function loadMovie(){
  const file='media/cfs-'+(wide.matches?'desktop':'mobile');
- const revision=wide.matches?'?v=4':'';
+ const revision=wide.matches?'?v=5':'';
  movie.autoplay=false;
  movie.poster=file+'.jpg'+revision;
  movie.src=file+'.mp4'+revision;
