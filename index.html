@@ -2026,8 +2026,9 @@ function setState(playing){
 function play(){movie.muted=true;movie.play().catch(()=>{if(movie.paused)setState(false)})}
 function loadMovie(){
  const file='media/cfs-'+(wide.matches?'desktop':'mobile');
- movie.poster=file+'.jpg';
- movie.src=file+'.mp4';
+ const revision=wide.matches?'?v=2':'';
+ movie.poster=file+'.jpg'+revision;
+ movie.src=file+'.mp4'+revision;
  if(!stopped && visible)play();
 }
 movie.addEventListener('playing',()=>setState(true));
