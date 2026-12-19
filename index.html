@@ -2016,7 +2016,10 @@ section[id]{scroll-margin-top:80px}
 </header>
 <main id="main">
 <div class="film" id="top">
-<video autoplay muted playsinline webkit-playsinline loop preload="none" aria-hidden="true" poster="media/cfs-mobile.jpg"></video>
+<video autoplay muted playsinline webkit-playsinline loop preload="auto" aria-hidden="true" poster="media/cfs-mobile.jpg">
+  <source src="media/cfs-desktop.mp4?v=5" type="video/mp4" media="(min-aspect-ratio: 10/11)">
+  <source src="media/cfs-mobile.mp4" type="video/mp4">
+</video>
 <div>
 <p><span class="film-desktop">Ardmore &amp; Lone Grove, OK</span><span class="film-mobile">CarPET Friendly Solutions</span></p>
 <h1>Clean carpets. <i>Dry in hours.</i></h1>
@@ -2027,37 +2030,61 @@ section[id]{scroll-margin-top:80px}
 (() => {
 const movie=document.querySelector('.film video'),toggle=document.querySelector('.film button'),ring=document.querySelector('#ring');
 const wide=matchMedia('(min-aspect-ratio: 10/11)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let stopped=reduce.matches || !!navigator.connection?.saveData;
-let visible=movie.getBoundingClientRect().bottom>0 && movie.getBoundingClientRect().top<innerHeight;
-function setState(playing){
+let stopped=reduce.matches, visible=true, blocked=false, pending=false;
+movie.defaultMuted=true;
+movie.muted=true;
+movie.playsInline=true;
+function showPlaying(playing){
  toggle.dataset.state=playing?'playing':'paused';
  toggle.setAttribute('aria-label',playing?'Pause video':'Play video');
 }
 function syncPlayback(){
- const start=visible && !document.hidden && !stopped;
+ const start=!stopped && visible && !document.hidden;
  movie.autoplay=start;
- if(!start){movie.pause();setState(false);return;}
- movie.defaultMuted=true;
+ if(!start){
+   movie.pause();
+   showPlaying(false);
+   return;
+ }
+ if(!movie.paused || pending)return;
  movie.muted=true;
- movie.playsInline=true;
- movie.play().catch(()=>{if(movie.paused)setState(false)});
+ pending=true;
+ const attempt=movie.play();
+ if(!attempt){pending=false;return}
+ attempt.then(()=>{pending=false},error=>{
+   pending=false;
+   if(!movie.paused)return;
+   if(error.name==='NotAllowedError')blocked=true;
+   showPlaying(false);
+ });
 }
-function loadMovie(){
- const file='media/cfs-'+(wide.matches?'desktop':'mobile');
- const revision=wide.matches?'?v=5':'';
- movie.autoplay=false;
- movie.poster=file+'.jpg'+revision;
- movie.src=file+'.mp4'+revision;
- syncPlayback();
+function poster(){
+ movie.poster=wide.matches?'media/cfs-desktop.jpg?v=5':'media/cfs-mobile.jpg';
 }
-movie.addEventListener('playing',()=>setState(true));
-movie.addEventListener('pause',()=>setState(false));
+movie.addEventListener('play',()=>showPlaying(true));
+movie.addEventListener('playing',()=>{blocked=false;showPlaying(true)});
+movie.addEventListener('pause',()=>showPlaying(false));
 movie.addEventListener('timeupdate',()=>{ring.style.strokeDashoffset=100-(100*movie.currentTime/movie.duration||0)});
-toggle.addEventListener('click',()=>{stopped=!movie.paused;syncPlayback()});
-wide.addEventListener('change',loadMovie);
+toggle.addEventListener('click',()=>{
+ stopped=!movie.paused;
+ blocked=false;
+ syncPlayback();
+});
+wide.addEventListener('change',()=>{
+ poster();
+ pending=false;
+ movie.load();
+ syncPlayback();
+});
 reduce.addEventListener('change',()=>{if(reduce.matches){stopped=true;syncPlayback()}});
+window.addEventListener('pageshow',syncPlayback);
 document.addEventListener('visibilitychange',syncPlayback);
-loadMovie();
+movie.addEventListener('canplay',syncPlayback,{once:true});
+function resumeIfBlocked(event){
+ if(blocked && !stopped && !toggle.contains(event.target))syncPlayback();
+}
+document.addEventListener('touchend',resumeIfBlocked,{passive:true});
+document.addEventListener('click',resumeIfBlocked);
 if ('IntersectionObserver' in window) {
  const observer = new IntersectionObserver(([entry]) => {
    if(visible===entry.isIntersecting)return;
@@ -2066,6 +2093,8 @@ if ('IntersectionObserver' in window) {
  });
  observer.observe(movie);
 }
+poster();
+syncPlayback();
 })();
 </script>
 <section class="opening"><div class="shell welcome">
