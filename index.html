@@ -1914,6 +1914,11 @@ section[id]{scroll-margin-top:80px}
 @media(max-width:370px){.header-inner .brand-mark{width:32px}.brand-service{font-size:8px}.brand-name{font-size:13px}}
 @media(min-width:1041px) and (max-width:1150px){.desktop-nav{gap:4px}.desktop-nav>a:not(.button){padding:8px 5px;font-size:14px}}
 
+</style><style>
+.opening #photo-quote{flex-basis:100%;max-width:360px}
+@media(max-width:460px){.opening .hero-actions .button{padding-inline:10px;font-size:14px}.opening #photo-quote{max-width:none;font-size:16px}}
+#results .job-more{display:inline-block;margin-top:10px;color:var(--green,#07503d);font-weight:750;text-decoration:underline;text-underline-offset:4px}
+#results .job-footer{margin:24px auto 0;text-align:center}
 </style></head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -1946,7 +1951,8 @@ section[id]{scroll-margin-top:80px}
 <h1>Clean carpets.<br><em>Dry in hours.</em></h1>
 <p class="summary">Family-owned carpet cleaning in Ardmore and across Southern Oklahoma. Our low-moisture process leaves most carpets dry in 3–4 hours.</p>
 <div class="hero-actions">
-<a class="button button-primary mobile-text-only" data-estimate-open="" data-track="text_estimate" href="#estimate">Get a free estimate &nbsp; →</a>
+<a id="photo-quote" class="button button-primary mobile-text-only" href="sms:+15806680147?body=Hi!%20I'd%20like%20a%20free%20cleaning%20quote.%20My%20town%20is%20___%20and%20I%20need%20___%20cleaned.%20Here%20are%20my%20photos.">Text photos for a free quote →</a>
+<a class="button button-outline mobile-text-only" data-estimate-open="" data-track="text_estimate" href="#estimate">Use quote form</a>
 <button class="button button-primary desktop-email-estimate" data-email-estimate="" data-track="text_estimate" id="hero-email-estimate" type="button">Get a free estimate &nbsp; →</button>
 <a class="button button-outline direct-call" data-track="call" href="tel:+15806680147">Call 580-668-0147</a>
 </div>
@@ -1957,12 +1963,12 @@ section[id]{scroll-margin-top:80px}
 <section class="results" id="results">
 <div class="shell">
 <div class="section-title">
-<p class="eyebrow">Real local work</p>
+<p class="eyebrow">Recent local jobs</p>
 <h2>Before &amp; after.</h2>
-<p>Drag the handle on each photo to see the results.</p>
+<p>Drag each slider to compare our work, then choose a service for a quote.</p>
 </div>
 <div class="results-grid">
-<article class="result-card slider-card featured">
+<article id="job-spots" class="result-card slider-card featured">
 <div class="ba-slider" style="--split:50%">
 <img alt="Carpet after severe spot and traffic-area cleaning" class="ba-image ba-after" loading="lazy" src="images/featured-spots-after-optimized.webp?v=20260807b" decoding="async">
 <img alt="Carpet before severe spot and traffic-area cleaning" class="ba-image ba-before" loading="lazy" src="images/featured-spots-before-optimized.webp?v=20260807b" decoding="async">
@@ -1972,9 +1978,9 @@ section[id]{scroll-margin-top:80px}
 <input aria-label="Slide to compare severe spot and traffic-area cleaning before and after" class="ba-range" max="100" min="0" type="range" value="50"/>
 <span class="slider-coach" id="slider-coach">Drag to reveal the result</span>
 </div>
-<div class="result-copy"><strong>Severe spot and traffic-area cleaning</strong><span>Heavy staining removed across the room for a cleaner, refreshed finish.</span></div>
+<div class="result-copy"><strong>Severe spot and traffic-area cleaning</strong><span>Heavy staining removed across the room for a cleaner, refreshed finish.</span><a class="job-more" href="carpet-cleaning-ardmore-ok.html" data-track="service_page">Carpet cleaning →</a></div>
 </article>
-<article class="result-card slider-card">
+<article id="job-office" class="result-card slider-card">
 <div class="ba-slider" style="--split:50%">
 <img alt="Large room carpet after commercial spot and traffic-area cleaning" class="ba-image ba-after" loading="lazy" src="images/commercial-room-after-20260807-final-optimized.webp" decoding="async">
 <img alt="Large room carpet before commercial spot and traffic-area cleaning" class="ba-image ba-before" loading="lazy" src="images/commercial-room-before-20260807-final-optimized.webp" decoding="async">
@@ -1983,9 +1989,9 @@ section[id]{scroll-margin-top:80px}
 <span class="ba-label ba-label-after">After</span>
 <input aria-label="Slide to compare commercial room carpet cleaning before and after" class="ba-range" max="100" min="0" type="range" value="50"/>
 </div>
-<div class="result-copy"><strong>Commercial room carpet refresh</strong><span>Dark spots and tracked-in soil reduced across a large room for a cleaner, brighter finish.</span></div>
+<div class="result-copy"><strong>Commercial room carpet refresh</strong><span>Dark spots and tracked-in soil reduced across a large room for a cleaner, brighter finish.</span><a class="job-more" href="commercial-carpet-cleaning-ardmore-ok.html" data-track="service_page">Commercial cleaning →</a></div>
 </article>
-<article class="result-card slider-card">
+<article id="job-cushion" class="result-card slider-card">
 <div class="ba-slider" style="--split:50%">
 <img alt="Patterned cushion after cleaning" class="ba-image ba-after" decoding="async" height="640" loading="lazy" src="images/upholstery-after-20260917-optimized.webp" width="480"/>
 <img alt="Patterned cushion before cleaning" class="ba-image ba-before" decoding="async" height="640" loading="lazy" src="images/upholstery-before-20260917-optimized.webp" width="480"/>
@@ -1994,10 +2000,11 @@ section[id]{scroll-margin-top:80px}
 <span class="ba-label ba-label-after">After</span>
 <input aria-label="Slide to compare upholstery cushion cleaning before and after" class="ba-range" max="100" min="0" type="range" value="50"/>
 </div>
-<div class="result-copy"><strong>Upholstery cushion refresh</strong><span>Built-up soil reduced to reveal the pattern. Photos taken from different angles.</span></div>
+<div class="result-copy"><strong>Upholstery cushion refresh</strong><span>Built-up soil reduced to reveal the pattern. Photos taken from different angles.</span><a class="job-more" href="upholstery-cleaning-ardmore-ok.html" data-track="service_page">Upholstery cleaning →</a></div>
 </article>
 </div>
 </div>
+<p class="job-footer"><a class="button button-outline" href="flood-recovery-ardmore-ok.html" data-track="service_page">See water damage recovery photos →</a></p>
 </section>
 <section class="reviews" id="reviews">
 <div class="shell">
@@ -2281,6 +2288,7 @@ section[id]{scroll-margin-top:80px}
       const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
       return 'sms:+15806680147'+(ios?'&':'?')+'body='+encodeURIComponent(message);
     }
+    document.querySelector('#photo-quote').setAttribute('href',buildEstimateSmsLink("Hi! I'd like a free cleaning quote. My town is ___ and I need ___ cleaned. Here are my photos."));
     const textForm=document.querySelector('#text-estimate-form');
     const estimateServiceType = value => ({'Carpet':'carpet','Upholstery':'upholstery','Area rug':'area_rug','Pet stains / odor':'pet_odor','Carpet + upholstery':'carpet_upholstery','Commercial carpet':'commercial_carpet','Tile and grout cleaning':'tile_grout','Tile and grout sealing':'tile_sealing','Tile and grout cleaning + sealing':'tile_clean_seal','Flood recovery / water extraction':'flood_recovery','Other / not sure':'other'}[value] || 'other');
     textForm.addEventListener('submit', event => {
