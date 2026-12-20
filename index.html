@@ -1985,6 +1985,22 @@ section[id]{scroll-margin-top:80px}
 }
 @media(max-width:395px){.film-header .film-phone .film-mobile{display:none}}
 
+/* Show the full portrait width on tall phones. Fade into the caption below. */
+@media (max-width:740px) and (max-aspect-ratio:9/10){
+ .film video{
+   max-height:177.778vw;
+   -webkit-mask-image:linear-gradient(black 78%,transparent);
+   mask-image:linear-gradient(black 78%,transparent);
+ }
+ @supports (mask-image:linear-gradient(black,transparent)) or (-webkit-mask-image:linear-gradient(black,transparent)){
+   .film:after{
+     content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+     -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+     -webkit-mask-image:linear-gradient(to right,black,transparent 5%,transparent 95%,black);
+     mask-image:linear-gradient(to right,black,transparent 5%,transparent 95%,black);
+   }
+ }
+}
 @media (min-width:741px) and (min-aspect-ratio:10/11){
  .film{
    height:auto;aspect-ratio:16/9;min-height:0;
