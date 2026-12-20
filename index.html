@@ -1985,23 +1985,13 @@ section[id]{scroll-margin-top:80px}
 }
 @media(max-width:395px){.film-header .film-phone .film-mobile{display:none}}
 
-.film .film-edges{display:none}
 @media (min-width:741px) and (min-aspect-ratio:10/11){
  .film{
-   height:auto;aspect-ratio:400/189;min-height:0;overflow:hidden;
-   --extra:max(0px,calc(47.25vw + var(--bar) - 100svh));
+   height:auto;aspect-ratio:16/9;min-height:0;
+   --extra:max(0px,calc(56.25vw + var(--bar) - 100svh));
    padding-bottom:calc(var(--extra) + min(4vw,5svh));
  }
- .film video{
-   width:84%;margin-inline:auto;object-fit:contain;
-   -webkit-mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent);
-   mask-image:linear-gradient(to right,transparent,black 2%,black 98%,transparent);
- }
- .film .film-edges{
-   display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-3;
-   pointer-events:none;filter:blur(14px);transform:scale(1.04);
-   background:center/cover url('media/cfs-desktop.jpg?v=5');
- }
+ .film video{object-fit:contain}
  .film:before{background:linear-gradient(to top,rgba(3,24,19,.91) 0,rgba(3,24,19,.73) var(--extra),rgba(3,24,19,.42) calc(var(--extra) + 10vw),transparent calc(var(--extra) + 21vw))}
 }
 </style>
@@ -2104,33 +2094,6 @@ if ('IntersectionObserver' in window) {
  observer.observe(movie);
 }
 poster();
-// Sample the existing desktop movie for the soft edges without a second player.
-const desktopFrame=matchMedia('(min-width:741px) and (min-aspect-ratio:10/11)');
-let fill,ctx,frameId,lastPaint=-Infinity;
-function paintEdges(now){
- if(!desktopFrame.matches || !ctx || movie.readyState<2)return;
- if(now-lastPaint>=65){
-   ctx.drawImage(movie,0,0,160,90);
-   lastPaint=now;
- }
- if(!movie.paused && !movie.ended)frameId=requestAnimationFrame(paintEdges);
-}
-function refreshEdges(){
- cancelAnimationFrame(frameId);
- if(!desktopFrame.matches)return;
- if(!fill){
-   fill=document.createElement('canvas');
-   fill.width=160;fill.height=90;fill.className='film-edges';
-   fill.setAttribute('aria-hidden','true');
-   ctx=fill.getContext('2d');
-   movie.before(fill);
- }
- lastPaint=-Infinity;
- paintEdges(performance.now());
-}
-desktopFrame.addEventListener('change',refreshEdges);
-['playing','pause','loadeddata','seeked'].forEach(event=>movie.addEventListener(event,refreshEdges));
-refreshEdges();
 syncPlayback();
 })();
 </script>
