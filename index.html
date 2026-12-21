@@ -2419,7 +2419,7 @@ syncPlayback();
       configureEstimateDelivery();
       estimateDialog.scrollTop = 0;
       requestAnimationFrame(() => document.querySelector('#text-name').focus());
-      trackAction('open_estimate_wizard', {contact_method:'sms'});
+      trackAction('open_estimate_wizard', {contact_method:isPhoneOrTablet()?'sms':'email'});
     }
     function closeEstimateWizard() {
       estimateModal.hidden = true;
@@ -2661,6 +2661,8 @@ syncPlayback();
         const request = new URLSearchParams(location.search).get('estimate');
         const service = document.querySelector('#text-service');
         if (service && !service.value) {
+          const presets = new Map([['carpet','Carpet'],['sofa','Upholstery'],['rug','Area rug'],['pet','Pet stains / odor'],['commercial','Commercial carpet']]);
+          if (presets.has(request)) service.value = presets.get(request);
           if (request === 'tile') service.value = 'Tile and grout cleaning';
           if (request === 'sealing') service.value = 'Tile and grout sealing';
           if (request === 'tile-both') service.value = 'Tile and grout cleaning + sealing';
