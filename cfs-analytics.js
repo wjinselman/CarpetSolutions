@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const measurementId = 'G-7HY8069S02';
-  const version = '20261216';
+  const version = '20261224a';
   const production = ['carpetfriendlysolutions.com', 'www.carpetfriendlysolutions.com'].includes(location.hostname);
   const params = new URLSearchParams(location.search);
   const read = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
@@ -21,7 +21,7 @@
   const clarityConsent = () => choice === 'granted' ? 'granted' : 'denied';
   const consent = status => ({analytics_storage:status,ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
   let started = false;
-  const allowedEvents = new Set(['click_call','click_text','open_estimate_wizard','open_online_estimate_form','generate_lead','quote_submit_error','copy_phone_number','click_reviews','click_service_page','click_location_page','click_order_cleaner','click_checkout','click_facebook']);
+  const allowedEvents = new Set(['estimate_started','estimate_service','estimate_email_draft','estimate_online_attempt','estimate_sms_draft','estimate_copy','estimate_validation','contact_instructions','estimate_link','click_call','click_text','open_estimate_wizard','open_online_estimate_form','generate_lead','quote_submit_error','copy_phone_number','click_reviews','click_service_page','click_location_page','click_order_cleaner','click_checkout','click_facebook']);
   const safeKeys = new Set(['contact_method','placement','service_count','photo_count','page_type','failure_type','service_type']);
   function start() {
     if (started || excluded()) return;
@@ -148,8 +148,9 @@
       const href=el.getAttribute('href')||'';
       // Desktop contact links open instructions or copy the number instead of launching a handler.
       if (event.defaultPrevented && /^(tel|sms):/.test(href)) return;
-      const placement=el.closest('.mobile-cta,.mobilebar')?'sticky':el.closest('header')?'header':el.closest('footer')?'footer':'content';
-      if(href.startsWith('tel:')) track('click_call',{contact_method:'phone',placement});
+      const placement=el.id==='photo-quote'?'photo_quote':el.closest('.mobile-cta,.mobilebar')?'sticky':el.closest('header')?'header':el.closest('footer')?'footer':'content';
+      if(/^\/?\?estimate=[a-z-]+#estimate$/.test(href)) track('estimate_link',{placement});
+      else if(href.startsWith('tel:')) track('click_call',{contact_method:'phone',placement});
       else if(href.startsWith('sms:')) track('click_text',{contact_method:'sms',placement});
       else if(href.startsWith('https://square.link/')) track('click_checkout',{placement});
       else { const action=el.dataset.track; const names={reviews:'click_reviews',service_page:'click_service_page',location_page:'click_location_page',order_cleaner:'click_order_cleaner',facebook:'click_facebook'}; if(names[action]) track(names[action],{placement}); }
